@@ -27,6 +27,11 @@
             --line-numbers-color: #8c959f;
             
             
+            --toc-bg: #ffffff;
+            --toc-hover: #f6f8fa;
+            --toc-active: #0969da;
+            --toc-active-bg: #ddf4ff;
+            
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -46,6 +51,11 @@
                 --line-numbers-color: #8b949e;
                 
                 
+                --toc-bg: #161b22;
+                --toc-hover: #21262d;
+                --toc-active: #2f81f7;
+                --toc-active-bg: #1f2d3a;
+                
             }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -56,6 +66,111 @@
         }
         
         
+        /* 布局：主内容区 + 右侧目录 */
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        /* 目录侧边栏 */
+        .toc-sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 2rem;
+            max-height: calc(100vh - 4rem);
+            overflow-y: auto;
+            background-color: var(--toc-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+        }
+        .toc-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+        .toc-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .toc-list ul {
+            list-style: none;
+            margin: 0;
+            padding-left: 1rem;
+        }
+        .toc-item {
+            margin: 0.25rem 0;
+        }
+        .toc-link {
+            display: inline-block;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.1s ease;
+        }
+        .toc-link:hover {
+            background-color: var(--toc-hover);
+            color: var(--text-primary);
+        }
+        .toc-link.active {
+            color: var(--toc-active);
+            background-color: var(--toc-active-bg);
+            font-weight: 500;
+        }
+        .toc-toggle {
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+            margin-right: 0.25rem;
+            color: var(--text-secondary);
+        }
+        .toc-toggle:hover {
+            color: var(--text-primary);
+        }
+        .toc-toggle-icon {
+            display: inline-block;
+            width: 1rem;
+            text-align: center;
+        }
+        .toc-children {
+            margin-left: 1rem;
+            overflow: hidden;
+            transition: max-height 0.2s ease;
+        }
+        .toc-children.collapsed {
+            display: none;
+        }
+        /* 响应式：小屏隐藏侧边栏 */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .page-wrapper { flex-direction: column; }
+            .toc-sidebar {
+                position: static;
+                width: 100%;
+                max-height: 300px;
+                order: -1;
+                margin-bottom: 1rem;
+            }
+        }
+    
         .markdown-body {
             max-width: 1200px;
             margin: 0 auto;
@@ -155,852 +270,647 @@
     });"></script>
 </head>
 <body>
-<div class="">
+<div class="page-wrapper">
     <div class="main-content">
         
-        <div class="markdown-body"><p>We&#39;ve shifted the API server from javascript(node.js) to MSVC c++20, all API enabled.</p>
-<p>Most API will have a new format due to &quot;technical&quot; reason(I&#39;m too lazy to implement many types of response).</p>
-<p>Every API returns <code>application/json</code> with no exception.</p>
-<p>Some API were returning to functioning. Our API website is <code>api.cbcoj.dpdns.org</code>. Our main website is <code>cbcoj.dpdns.org</code> or <code>www.cbcoj.dpdns.org</code>.</p>
-<p>Our service will be open from tuesday to saturday every week(<strong>plan, not promise</strong>).</p>
-<h2 id="account-management">Account Management</h2>
-<h3 id="verify-cookie">Verify Cookie</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /verifycookie
-Parameters:
-	cookie (string) - Cookie value
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /verifycookie
-Parameters:
-	cookie (string) - Cookie value
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="login">Login</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /login
-Parameters:
-	usrname (string) - Username
-	paswd (string) - Password
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;cookie&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /login
-Parameters:
-	usrname (string) - Username
-	paswd (string) - Password
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;cookie&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="get-short-user-information">Get Short User Information</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /getinfoshort
-Parameters:
-	key (string) - Key value, uid, username or cookie.
-Returns:
-	Success:
-		{
-			&quot;status&quot;:&quot;Y&quot;,
-			&quot;uid&quot;: num,
-			&quot;username&quot;: string,
-			&quot;publiccode&quot;: bool,
-			&quot;slogan&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: String
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /getinfoshort
-Parameters:
-	key (string) - Key value, uid, username or cookie.
-Returns:
-	Success:
-		{
-			&quot;status&quot;:&quot;Y&quot;,
-			&quot;uid&quot;: num,
-			&quot;username&quot;: string,
-			&quot;publiccode&quot;: bool,
-			&quot;slogan&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: String
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="update-user-information">Update User Information</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="POST /updinfoshort
-Body:
-	cookie (string) - Cookie value
-	usrname (string) - Username
-	paswd (string) - Password
-	pubcode (string) - Public code
-	slogan (string) - Slogan
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">POST /updinfoshort
-Body:
-	cookie (string) - Cookie value
-	usrname (string) - Username
-	paswd (string) - Password
-	pubcode (string) - Public code
-	slogan (string) - Slogan
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h2 id="discussion-management">Discussion Management</h2>
-<h3 id="create-new-discussion">Create New Discussion</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="POST /newdisc
-body:
-	cookie (string) - Cookie value
-	content (string) - Initial content
-	title (string) - Discussion title
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;cid&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">POST /newdisc
-body:
-	cookie (string) - Cookie value
-	content (string) - Initial content
-	title (string) - Discussion title
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;cid&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="post-discussion-message">Post Discussion Message</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="POST /postdisc
-Body:
-	cookie (string) - Cookie value
-	content (string) - Discussion content
-	cid (string) - Discussion ID
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">POST /postdisc
-Body:
-	cookie (string) - Cookie value
-	content (string) - Discussion content
-	cid (string) - Discussion ID
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="get-discussion-history">Get Discussion History</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /getdisc
-Parameters:
-	cookie (string) - Cookie value
-	cid (string) - Discussion ID
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;msglist&quot;: [
-				{
-					&quot;uid&quot;:num,
-					&quot;msg&quot;:string
-				},
-				....
-			],
-			&quot;page&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /getdisc
-Parameters:
-	cookie (string) - Cookie value
-	cid (string) - Discussion ID
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;msglist&quot;: [
-				{
-					&quot;uid&quot;:num,
-					&quot;msg&quot;:string
-				},
-				....
-			],
-			&quot;page&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="get-recent-discussion-list">Get Recent Discussion List</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /getdisclist
-Parameters:
-	nothing
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;cidlist&quot;: [string list]
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /getdisclist
-Parameters:
-	nothing
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;cidlist&quot;: [string list]
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h2 id="record-management">Record Management</h2>
-<h3 id="get-record-detail">Get Record Detail</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /record
-Parameters:
-	cookie (string) - Cookie value
-	rid (string) - Record ID
-Returns:
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-	Success(judge mission unfinished):
-		{
-			&quot;status&quot;: &quot;P&quot;,
-			&quot;result&quot;: JSON
-		}
-	Success(judge mission finished):
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;result&quot;: JSON,
-			&quot;code&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /record
-Parameters:
-	cookie (string) - Cookie value
-	rid (string) - Record ID
-Returns:
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-	Success(judge mission unfinished):
-		{
-			&quot;status&quot;: &quot;P&quot;,
-			&quot;result&quot;: JSON
-		}
-	Success(judge mission finished):
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;result&quot;: JSON,
-			&quot;code&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="get-record-list">Get Record List</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /recordlist
-Parameters:
-	cookie (string) - Cookie value
-	target (string) - Target user/filter condition
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;ridlist&quot;: [string list],
-			&quot;page&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /recordlist
-Parameters:
-	cookie (string) - Cookie value
-	target (string) - Target user/filter condition
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;ridlist&quot;: [string list],
-			&quot;page&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h2 id="submission">Submission</h2>
-<h3 id="submit-code">Submit Code</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="POST /submit
-Request Body:
-	cookie (string) - Cookie value
-	pid (string) - Problem ID
-	lan (string) - Programming language
-	code (string) - Code content
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;rid&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">POST /submit
-Request Body:
-	cookie (string) - Cookie value
-	pid (string) - Problem ID
-	lan (string) - Programming language
-	code (string) - Code content
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;rid&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h2 id="messaging">Messaging</h2>
-<h3 id="send-message">Send Message</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="POST /postmsg
-Body:
-	cookie (string) - Cookie value
-	target (string) - Target user
-	content (string) - Message content
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">POST /postmsg
-Body:
-	cookie (string) - Cookie value
-	target (string) - Target user
-	content (string) - Message content
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h3 id="get-message">Get Message</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /getmsg
-Parameters:
-	cookie (string) - Cookie value
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;msglist&quot;: [
-				{
-					&quot;uid&quot;:num,
-					&quot;msg&quot;:string
-				},
-				....
-			],
-			&quot;page&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /getmsg
-Parameters:
-	cookie (string) - Cookie value
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;msglist&quot;: [
-				{
-					&quot;uid&quot;:num,
-					&quot;msg&quot;:string
-				},
-				....
-			],
-			&quot;page&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h2 id="problem">Problem</h2>
-<h3 id="get-problem">Get Problem</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /getproblem
-Parameters:
-	pid (string) - Problem ID
-Returns:
-	JSON (fully user-defined value)
-	*** Webpage recognizes following structure:
-	{
-		&quot;title&quot;:string,
-		&quot;background&quot;:string,
-		&quot;description&quot;:string,
-		&quot;inputfmt&quot;:string,
-		&quot;outputfmt&quot;:string,
-		&quot;sample&quot;:[
-			{
-			&quot;input&quot;: string,
-			&quot;output&quot;: string
-			},
-			...
-		],
-		&quot;hint&quot;:string,
-		&quot;timelm&quot;:num,
-		&quot;memlm&quot;:num
-	}
-	note that &quot;timelm&quot; stands for time limit in ms, &quot;memlm&quot; stands for memory limit in MiB.
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /getproblem
-Parameters:
-	pid (string) - Problem ID
-Returns:
-	JSON (fully user-defined value)
-	*** Webpage recognizes following structure:
-	{
-		&quot;title&quot;:string,
-		&quot;background&quot;:string,
-		&quot;description&quot;:string,
-		&quot;inputfmt&quot;:string,
-		&quot;outputfmt&quot;:string,
-		&quot;sample&quot;:[
-			{
-			&quot;input&quot;: string,
-			&quot;output&quot;: string
-			},
-			...
-		],
-		&quot;hint&quot;:string,
-		&quot;timelm&quot;:num,
-		&quot;memlm&quot;:num
-	}
-	note that &quot;timelm&quot; stands for time limit in ms, &quot;memlm&quot; stands for memory limit in MiB.
-</code></pre>
-</div>
-</div>
-<h3 id="get-problem-list">Get Problem List</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /getproblemlist
-Parameters:
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;pidlist&quot;: [string list],
-			&quot;count&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /getproblemlist
-Parameters:
-	page (num) - Page number
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;pidlist&quot;: [string list],
-			&quot;count&quot;: num
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<h2 id="registeration">Registeration</h2>
-<h3 id="generate-register-token">Generate Register Token</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /genregtoken
-	usrname (string) - Username
-	paswd (string) - Password
-	uid (num) - Luogu user id
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;token&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-Warning:
-	A message will be sent to the uid you insert in /genregtoken automatically, including the Register code.
-	Token will be disabled after 10 min.
-	Eg. If you get an register token at 12:54:59, then it will be disabled at 13:04:59.
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /genregtoken
-	usrname (string) - Username
-	paswd (string) - Password
-	uid (num) - Luogu user id
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;,
-			&quot;token&quot;: string
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-Warning:
-	A message will be sent to the uid you insert in /genregtoken automatically, including the Register code.
-	Token will be disabled after 10 min.
-	Eg. If you get an register token at 12:54:59, then it will be disabled at 13:04:59.
-</code></pre>
-</div>
-</div>
-<h3 id="verify-activate-code">Verify Activate Code</h3>
-<div class="code-wrapper">
-<div class="code-header">
-    <span class="code-lang">TXT</span>
-    <button class="copy-btn" data-code="GET /verifycode
-	token (string) - Register Token
-	code (string) - Register Code
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-">复制</button>
-</div>
-<div class="code-content">
-    <pre><code class="hljs language-txt">GET /verifycode
-	token (string) - Register Token
-	code (string) - Register Code
-Returns:
-	Success:
-		{
-			&quot;status&quot;: &quot;Y&quot;
-		}
-	Fail:
-		{
-			&quot;status&quot;: &quot;N&quot;,
-			&quot;error&quot;: string
-		}
-</code></pre>
-</div>
-</div>
-<hr>
-<p><strong>Notes:</strong>  </p>
+        <div class="markdown-body"><h1 id="cbcoj-http-api-参考">CBCOJ HTTP API 参考</h1>
+<blockquote>
+<p>**文档声明：**由于作者精力不足，目前文档由 AI 根据源代码生成，内容可能存在遗漏或与实际站点有所出入；请以当前发行版本为准。</p>
+</blockquote>
+<p>本文只描述当前网站公开的 HTTP API。它不包含任何闭源服务、评测流程或数据存储的内部实现说明。当前版本没有统一的 <code>/v1</code> 前缀，API 路径都位于 <code>/api</code> 下。</p>
+<blockquote>
+<p>**兼容性提示：**旧文档中以 <code>/login</code>、<code>/recordlist</code>、<code>/newdisc</code> 等为主的接口属于旧版协议，不能据此推断当前服务支持这些 API。本文末尾列出若干已废弃或尚未实现的接口。</p>
+</blockquote>
+<h2 id="1-通用约定">1. 通用约定</h2>
+<h3 id="请求与响应">请求与响应</h3>
+<ul>
+<li>成功响应通常为 JSON，格式为 <code>{&quot;status&quot;:&quot;Y&quot;, ...}</code>。</li>
+<li>API 失败通常为 <code>{&quot;status&quot;:&quot;N&quot;,&quot;error&quot;:&quot;...&quot;}</code>。注册状态查询另有 <code>P</code>、<code>V</code> 等状态，详见注册接口。</li>
+<li>HTTP 状态码与 JSON <code>status</code> 字段是两个独立信息；客户端应同时检查 HTTP 状态和响应体。</li>
+<li>JSON 和 URL 编码请求体上限为 128 KiB。普通表单接口也应保持在此限制内；题目数据 ZIP 上传使用独立限制。</li>
+<li>可接受的请求体类型取决于接口：JSON、<code>application/x-www-form-urlencoded</code> 或 <code>multipart/form-data</code>。上传接口必须使用 multipart。</li>
+<li>查询参数和路径参数按 UTF-8 URL 编码。整数 ID 应使用十进制，不要传入 <code>NaN</code>、小数或空字符串。</li>
+</ul>
+<p>典型错误：</p>
+<table>
+<thead>
+<tr>
+<th>HTTP 状态</th>
+<th>常见含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>400</td>
+<td>参数、数据格式或上传内容无效</td>
+</tr>
+<tr>
+<td>401</td>
+<td>请求需要登录</td>
+</tr>
+<tr>
+<td>403</td>
+<td>权限不足、来源不受信任或 CSRF 校验失败</td>
+</tr>
+<tr>
+<td>404</td>
+<td>路由或目标资源不存在</td>
+</tr>
+<tr>
+<td>410</td>
+<td>接口已永久停用</td>
+</tr>
+<tr>
+<td>413</td>
+<td>请求体超过限制</td>
+</tr>
+<tr>
+<td>429</td>
+<td>触发请求频率限制</td>
+</tr>
+<tr>
+<td>500</td>
+<td>前端内部错误</td>
+</tr>
+<tr>
+<td>501</td>
+<td>路由存在，但功能尚未实现</td>
+</tr>
+<tr>
+<td>502/503</td>
+<td>接口所依赖的服务暂不可用</td>
+</tr>
+</tbody></table>
+<p>实际接口可能映射到上述状态中的不同子集。错误文本为诊断信息，不应作为稳定机器协议。</p>
+<h3 id="身份验证与权限">身份验证与权限</h3>
+<p>浏览器登录后使用 <code>user_cookie</code> 会话 Cookie。API 客户端不得把 Cookie 写入 URL 或公开日志。</p>
+<p>除明确标注为公开的接口外，请求需携带有效会话。修改请求（<code>POST</code>、<code>PUT</code>、<code>PATCH</code>、<code>DELETE</code>）还必须：</p>
 <ol>
-<li>All parameters are required  s</li>
-<li>When return value is an array, the first element indicates success/failure status  </li>
-<li>All endpoints require a valid Cookie value (except /login)  </li>
-<li>Page numbers start from 1  </li>
-<li>If there&#39;s a conflict with the source code, refer to the code.  </li>
-<li>Result value mapping chart:</li>
+<li>来自可信 <code>Origin</code> 或 <code>Referer</code>；</li>
+<li>携带 <code>X-CSRF-Token</code>，其值与 <code>__Host-csrf_token</code> Cookie 匹配。</li>
 </ol>
+<p>当前 CORS 允许的公开站点为 <code>https://oj.lzj-blog.top</code> 和 <code>https://cbcoj.dpdns.org</code>。修改请求的来源校验还接受本地/私有网络地址；这不意味着这些地址都在 CORS allowlist 中。CSRF Cookie 为 JavaScript 可读的签名 token；会话 Cookie 为 <code>HttpOnly</code>。两者均要求 HTTPS。非浏览器客户端应按部署的可信来源策略实现请求，不要关闭校验来绕过 403。</p>
+<p>本文权限标签：</p>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公开</td>
+<td>无需登录。</td>
+</tr>
+<tr>
+<td>可选登录</td>
+<td>匿名可调用；部分参数或数据需要登录。</td>
+</tr>
+<tr>
+<td>登录</td>
+<td>需要有效会话。</td>
+</tr>
+<tr>
+<td><code>can_submit_code</code></td>
+<td>需要登录且有提交权限。</td>
+</tr>
+<tr>
+<td><code>can_manage_problems</code></td>
+<td>题目管理权限。</td>
+</tr>
+<tr>
+<td><code>can_manage_articles</code></td>
+<td>文章管理权限。</td>
+</tr>
+<tr>
+<td><code>can_manage_users</code></td>
+<td>用户管理权限。</td>
+</tr>
+<tr>
+<td>超级管理员</td>
+<td>仅 <code>superadmin</code>。</td>
+</tr>
+</tbody></table>
+<p>超级管理员可获得全部管理权限。其他权限由站点账户设置决定；不能仅凭 API 路径推断某个账户是否获准调用。</p>
+<h2 id="2-登录会话和账户">2. 登录、会话和账户</h2>
+<h3 id="请求登录挑战">请求登录挑战</h3>
+<p><code>GET /api/login?username=&lt;username&gt;</code> — <strong>公开</strong></p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>username</code></td>
+<td>字符串，1–100 字符。</td>
+</tr>
+</tbody></table>
+<p>成功响应示例：</p>
 <div class="code-wrapper">
 <div class="code-header">
-    <span class="code-lang">CPP</span>
-    <button class="copy-btn" data-code="constexpr int
-	JS_IQ = 202,
-	JS_CJ = 206,
-	JS_AC = 200,
-	JS_RJ = 403,
-	JS_NE = 404,
-	JS_CE = 400,
-	JS_TE = 408,
-	JS_ME = 413,
-	JS_RE = 502,
-	JS_WA = 406,
-	JS_SE = 500;
-constexpr char
-	SN_IQ = 'I', //in queue
-	SN_CJ = 'J', //currently judging
-	SN_AC = 'A', //accepted
-	SN_RJ = 'B', //rejected(ban/ignored)
-	SN_NE = 'N', //Problem DNE
-	SN_CE = 'C', //compile error
-	SN_TE = 'T', //time limit exceeded
-	SN_ME = 'M', //memory limit exceeded
-	SN_RE = 'R', //runtime error
-	SN_WA = 'W', //wrong answer
-	SN_SE = 'S', //acceptable system error
-	SN_SCE = 'E'; //system critical error
+    <span class="code-lang">JSON</span>
+    <button class="copy-btn" data-code="{&quot;status&quot;:&quot;Y&quot;,&quot;nonce&quot;:&quot;...&quot;,&quot;uid&quot;:123,&quot;expiresIn&quot;:...}
 ">复制</button>
 </div>
 <div class="code-content">
-    <pre><code class="hljs language-cpp"><span class="hljs-keyword">constexpr</span> <span class="hljs-type">int</span>
-	JS_IQ = <span class="hljs-number">202</span>,
-	JS_CJ = <span class="hljs-number">206</span>,
-	JS_AC = <span class="hljs-number">200</span>,
-	JS_RJ = <span class="hljs-number">403</span>,
-	JS_NE = <span class="hljs-number">404</span>,
-	JS_CE = <span class="hljs-number">400</span>,
-	JS_TE = <span class="hljs-number">408</span>,
-	JS_ME = <span class="hljs-number">413</span>,
-	JS_RE = <span class="hljs-number">502</span>,
-	JS_WA = <span class="hljs-number">406</span>,
-	JS_SE = <span class="hljs-number">500</span>;
-<span class="hljs-keyword">constexpr</span> <span class="hljs-type">char</span>
-	SN_IQ = <span class="hljs-string">&#x27;I&#x27;</span>, <span class="hljs-comment">//in queue</span>
-	SN_CJ = <span class="hljs-string">&#x27;J&#x27;</span>, <span class="hljs-comment">//currently judging</span>
-	SN_AC = <span class="hljs-string">&#x27;A&#x27;</span>, <span class="hljs-comment">//accepted</span>
-	SN_RJ = <span class="hljs-string">&#x27;B&#x27;</span>, <span class="hljs-comment">//rejected(ban/ignored)</span>
-	SN_NE = <span class="hljs-string">&#x27;N&#x27;</span>, <span class="hljs-comment">//Problem DNE</span>
-	SN_CE = <span class="hljs-string">&#x27;C&#x27;</span>, <span class="hljs-comment">//compile error</span>
-	SN_TE = <span class="hljs-string">&#x27;T&#x27;</span>, <span class="hljs-comment">//time limit exceeded</span>
-	SN_ME = <span class="hljs-string">&#x27;M&#x27;</span>, <span class="hljs-comment">//memory limit exceeded</span>
-	SN_RE = <span class="hljs-string">&#x27;R&#x27;</span>, <span class="hljs-comment">//runtime error</span>
-	SN_WA = <span class="hljs-string">&#x27;W&#x27;</span>, <span class="hljs-comment">//wrong answer</span>
-	SN_SE = <span class="hljs-string">&#x27;S&#x27;</span>, <span class="hljs-comment">//acceptable system error</span>
-	SN_SCE = <span class="hljs-string">&#x27;E&#x27;</span>; <span class="hljs-comment">//system critical error</span>
+    <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Y&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;nonce&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;uid&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">123</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;expiresIn&quot;</span><span class="hljs-punctuation">:</span>...<span class="hljs-punctuation">}</span>
 </code></pre>
 </div>
 </div>
+<p>同一用户名每 10 秒窗口限一次挑战请求；触发限制时返回 429。无效用户名返回 400。未知用户名也会返回随机 UID，以降低账户枚举风险。</p>
+<h3 id="使用挑战登录">使用挑战登录</h3>
+<p><code>POST /api/login</code> — <strong>公开</strong></p>
+<p>请求体 JSON 或表单字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>username</code></td>
+<td>1–100 字符。</td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td>3–80 字符。</td>
+</tr>
+<tr>
+<td><code>argonval</code></td>
+<td>Base64 字符串，40–60 字符，解码后必须恰为 32 字节。</td>
+</tr>
+</tbody></table>
+<p>网页先获取 nonce，再在客户端计算密码证明并提交。成功响应为 <code>{&quot;status&quot;:&quot;Y&quot;}</code>，同时设置 <code>user_cookie</code> 会话 Cookie。无效挑战或凭据返回 <code>status:&quot;N&quot;</code>。</p>
+<h3 id="退出登录验证会话">退出登录、验证会话</h3>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>权限</th>
+<th>输入</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /api/logout</code></td>
+<td>公开</td>
+<td>无</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;}</code>；清除会话及 CSRF Cookie。</td>
+</tr>
+<tr>
+<td><code>GET /api/verifycookie</code></td>
+<td>可选登录</td>
+<td>无</td>
+<td>有效会话 <code>{&quot;status&quot;:&quot;Y&quot;}</code>；无会话 <code>{&quot;status&quot;:&quot;N&quot;}</code>。</td>
+</tr>
+<tr>
+<td><code>GET /api/mypermissions</code></td>
+<td>登录</td>
+<td>无</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;permissions&quot;:{...}}</code>。</td>
+</tr>
+</tbody></table>
+<h3 id="查询简要用户资料">查询简要用户资料</h3>
+<p><code>GET /api/getinfoshort?key=&lt;key&gt;</code> — <strong>公开</strong>，<code>key=me</code> 时需要登录</p>
+<ul>
+<li><code>key=me</code> 返回当前用户信息。</li>
+<li>也可传 1–200 字符的 UID 或用户名标识。</li>
+<li>成功响应字段包括 <code>uid</code>、<code>username</code>、<code>pubcode</code>、<code>slogan</code>、<code>role</code>、<code>badge</code>、<code>name_color</code>。</li>
+<li>找不到用户或发生服务错误时返回 <code>status:&quot;N&quot;</code> 和 <code>error</code>。</li>
+</ul>
+<h3 id="更新账户简要资料">更新账户简要资料</h3>
+<p><code>POST /api/updinfoshort</code> — <strong>登录</strong></p>
+<p>支持 JSON、URL 编码表单或 multipart 表单。字段可选：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>usrname</code></td>
+<td>1–100 字符。</td>
+</tr>
+<tr>
+<td><code>publiccode</code></td>
+<td><code>yes</code> 或 <code>no</code>。</td>
+</tr>
+<tr>
+<td><code>slogan</code></td>
+<td>0–200 字符。</td>
+</tr>
+<tr>
+<td><code>old_argonval</code>、<code>new_argonval</code></td>
+<td>修改密码时成对提供；各为 Base64 且解码为 32 字节。</td>
+</tr>
+</tbody></table>
+<p>成功响应为 <code>{&quot;status&quot;:&quot;Y&quot;}</code>；参数无效或请求未获准时返回 <code>status:&quot;N&quot;</code>。</p>
+<h2 id="3-注册">3. 注册</h2>
+<p>注册流程需要额外的验证服务支持；该服务未启用时，相关接口可能返回 503。</p>
+<h3 id="生成注册验证-token">生成注册验证 token</h3>
+<p><code>POST /api/genregtoken</code> — <strong>公开</strong></p>
+<p>JSON 请求体：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>username</code></td>
+<td>1–16 个 ASCII 字母或数字，且至少包含一个字母。</td>
+</tr>
+<tr>
+<td><code>lguid</code></td>
+<td>Luogu 用户 ID，1–<code>2^23-1</code>。</td>
+</tr>
+</tbody></table>
+<p>同一 IP 每分钟限一次。成功响应示例：</p>
+<div class="code-wrapper">
+<div class="code-header">
+    <span class="code-lang">JSON</span>
+    <button class="copy-btn" data-code="{&quot;status&quot;:&quot;Y&quot;,&quot;token&quot;:&quot;...&quot;,&quot;code&quot;:&quot;...&quot;,&quot;recipientUid&quot;:123}
+">复制</button>
+</div>
+<div class="code-content">
+    <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Y&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;token&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;code&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;recipientUid&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">123</span><span class="hljs-punctuation">}</span>
+</code></pre>
+</div>
+</div>
+<p>其他响应：400 表示参数错误；429 表示频率限制；502/503 表示注册流程暂不可用。</p>
+<h3 id="设置注册密码">设置注册密码</h3>
+<p><code>POST /api/setregpassword</code> — <strong>公开</strong></p>
+<p>JSON 请求体：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>token</code></td>
+<td>64 个小写十六进制字符。</td>
+</tr>
+<tr>
+<td><code>argonval</code></td>
+<td>Base64 字符串，解码后恰为 32 字节。</td>
+</tr>
+</tbody></table>
+<p>完成后返回 <code>{&quot;status&quot;:&quot;Y&quot;}</code>；注册流程暂不可用时返回相应错误。重复完成的请求可能返回成功。</p>
+<h3 id="查询注册验证状态">查询注册验证状态</h3>
+<p><code>POST /api/verifycode</code> — <strong>公开</strong></p>
+<p>请求体包含 64 位小写十六进制 <code>token</code>。状态字段表示：</p>
+<table>
+<thead>
+<tr>
+<th>返回 <code>status</code></th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>P</code></td>
+<td><code>PENDING</code>，等待验证。</td>
+</tr>
+<tr>
+<td><code>N</code></td>
+<td><code>FAILED</code>，验证失败。</td>
+</tr>
+<tr>
+<td><code>Y</code></td>
+<td><code>COMPLETED</code>，注册流程完成。</td>
+</tr>
+<tr>
+<td><code>V</code></td>
+<td><code>VERIFIED</code>，验证成功；另返回 <code>accountUid</code>。</td>
+</tr>
+</tbody></table>
+<h2 id="4-代码提交与题解文章">4. 代码提交与题解文章</h2>
+<h3 id="提交代码">提交代码</h3>
+<p><code>POST /api/submit</code> — <strong>登录 + <code>can_submit_code</code></strong></p>
+<p>接收 JSON 或非文件表单，最大请求体 128 KiB。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>正整数，最大 2,147,483,647；表示题目 ID。</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>非空 Base64，解码内容必须是有效 UTF-8。</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>1–20 字符；<code>C++14</code>、<code>C++17</code>、<code>C++20</code>、<code>C++23</code>、<code>C++26</code>，可带 <code>-O2</code> 或 <code>-O3</code>。</td>
+</tr>
+</tbody></table>
+<p>成功响应：<code>{&quot;status&quot;:&quot;Y&quot;,&quot;rid&quot;:123}</code>。参数错误、权限拒绝或服务暂不可用时返回错误状态及说明。</p>
+<h3 id="文章列表与详情">文章列表与详情</h3>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>权限</th>
+<th>输入</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/articles</code></td>
+<td>登录</td>
+<td><code>page</code> 正整数，默认 1；<code>page_size</code> 1–50，默认 20；<code>scope=recent|archive</code>；可选 <code>pid</code> 0–131071（仅近期范围使用）。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;articles&quot;:[...],&quot;page&quot;:...,&quot;total&quot;:...,&quot;total_pages&quot;:...}</code></td>
+</tr>
+<tr>
+<td><code>GET /api/articles/:id</code></td>
+<td>登录</td>
+<td>文章 ID：1–<code>0xFFFFFF</code>。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;article&quot;:{...}}</code>，文章字段包括 ID、标题、类型、公开状态、题目关联、作者、更新时间和正文。</td>
+</tr>
+<tr>
+<td><code>GET /api/problems/:id/solutions</code></td>
+<td>登录</td>
+<td>题目 ID：1–131071。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;solutions&quot;:[...]}</code></td>
+</tr>
+</tbody></table>
+<p>无效分页、范围或 ID 返回 400；资源不存在或依赖服务不可用时返回相应错误。</p>
+<h3 id="创建和维护文章">创建和维护文章</h3>
+<p>以下接口均要求 <code>can_manage_articles</code>。创建与更新使用 JSON：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code></td>
+<td>1–200 字符/字节限制，不能包含换行。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>solution</code> 或 <code>other</code>。</td>
+</tr>
+<tr>
+<td><code>is_public</code></td>
+<td>JSON 布尔值。</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>UTF-8 正文不超过 100,000 字节。</td>
+</tr>
+<tr>
+<td><code>problem_id</code></td>
+<td><code>solution</code> 必填，1–131071；<code>other</code> 必须省略或为空/null/0。</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>行为</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /api/articles</code></td>
+<td>创建文章。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;id&quot;:...}</code></td>
+</tr>
+<tr>
+<td><code>PUT /api/articles/:id</code></td>
+<td>更新文章。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;id&quot;:...}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/articles/:id/archive</code></td>
+<td>归档文章。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;id&quot;:...}</code></td>
+</tr>
+<tr>
+<td><code>DELETE /api/articles/:id</code></td>
+<td>删除文章。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;id&quot;:...}</code></td>
+</tr>
+</tbody></table>
+<p>文章 ID 必须在 1–<code>0xFFFFFF</code> 范围内。参数错误返回 400；权限、资源或依赖服务错误按相应状态返回。</p>
+<h2 id="5-管理题目与数据">5. 管理题目与数据</h2>
+<p>所有以下题目管理接口要求 <code>can_manage_problems</code>。</p>
+<h3 id="查询题目">查询题目</h3>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>输入</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/problems?page=&amp;limit=</code></td>
+<td>可选正整数；无效值使用 <code>page=1</code>、<code>limit=20</code>。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;total&quot;:...,&quot;problems&quot;:[...],&quot;page&quot;:...,&quot;totalPages&quot;:...}</code></td>
+</tr>
+<tr>
+<td><code>GET /api/problems/all</code></td>
+<td>无</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;problems&quot;:[{&quot;id&quot;:...,&quot;title&quot;:&quot;...&quot;}]}</code></td>
+</tr>
+<tr>
+<td><code>GET /api/problem/:id</code></td>
+<td>题目 ID：1–2,147,483,647。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;, ...problem, &quot;edit_url&quot;:&quot;...&quot;}</code></td>
+</tr>
+</tbody></table>
+<h3 id="创建和编辑题目">创建和编辑题目</h3>
+<p><code>POST /api/problem/new</code> 创建题目。必需字段：<code>title</code>（1–200 字符）及非空 <code>description</code>。服务先分配一个默认关闭的题目 ID，再保存题目信息；成功返回 <code>{&quot;status&quot;:&quot;Y&quot;,&quot;id&quot;:...}</code>。</p>
+<p><code>POST /api/problem/edit/:id</code> 可提交以下字段：<code>title</code>、<code>difficulty</code>、<code>background</code>、<code>description</code>、<code>inputfmt</code>、<code>outputfmt</code>、<code>hint</code>、<code>sample</code>、<code>timelimit</code>、<code>memorylimit</code>、<code>opened</code>。<code>sample</code> 可为数组或 JSON 字符串；时间/内存限制必须为正数；<code>opened</code> 可为布尔值、<code>1</code>/<code>0</code> 或 <code>open</code>/<code>closed</code>。</p>
+<p>成功响应为 <code>{&quot;status&quot;:&quot;Y&quot;}</code>。不存在题目返回 404；无效输入返回 400。<code>DELETE /api/problem/:id</code> 的路由目前返回 501，不支持通过该接口删除题目。</p>
+<h3 id="上传题目数据-zip">上传题目数据 ZIP</h3>
+<p><code>POST /api/problem/:id/upload-data</code> — <strong>登录 + <code>can_manage_problems</code></strong></p>
+<ul>
+<li><code>multipart/form-data</code>，文件字段名为 <code>file</code>，只允许一个 ZIP 文件。</li>
+<li>ZIP 文件最大 50 MiB；解压总量最大 256 MiB；单个文件最大 64 MiB；最多 2,000 个条目。</li>
+<li>上传包必须符合当前发行版提供的题目数据包规范。此处不描述评测数据格式或评测器内部约定。</li>
+</ul>
+<p>成功响应示例：</p>
+<div class="code-wrapper">
+<div class="code-header">
+    <span class="code-lang">JSON</span>
+    <button class="copy-btn" data-code="{&quot;status&quot;:&quot;Y&quot;,&quot;message&quot;:&quot;Upload finished&quot;,&quot;data_path&quot;:&quot;problem/123&quot;,&quot;file_count&quot;:4}
+">复制</button>
+</div>
+<div class="code-content">
+    <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Y&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Upload finished&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;data_path&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;problem/123&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;file_count&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">4</span><span class="hljs-punctuation">}</span>
+</code></pre>
+</div>
+</div>
+<p>上传格式或文件错误返回 400；上传依赖服务暂不可用时返回相应错误。临时上传文件会在请求完成后清理。</p>
+<h2 id="6-管理用户与权限">6. 管理用户与权限</h2>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>权限</th>
+<th>输入</th>
+<th>成功响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/users?page=</code></td>
+<td><code>can_manage_users</code></td>
+<td>页码为正整数；无效值默认为 1；每页固定 10 条。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;users&quot;:[...],&quot;total&quot;:...,&quot;page&quot;:...,&quot;limit&quot;:10,&quot;totalPages&quot;:...}</code></td>
+</tr>
+<tr>
+<td><code>GET /api/user/:id</code></td>
+<td><code>can_manage_users</code></td>
+<td>用户 ID：0–2,147,483,647。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;,&quot;user&quot;:{&quot;id&quot;:...,&quot;username&quot;:&quot;...&quot;,&quot;role&quot;:&quot;...&quot;,&quot;badge&quot;:&quot;...&quot;,&quot;name_color&quot;:&quot;...&quot;,&quot;permissions&quot;:{...}}}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/user/:id/badge</code></td>
+<td>管理员；仅能更新自己的徽章</td>
+<td><code>badge</code>、<code>name_color</code>；值转为字符串，null 视为空字符串。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/user/:id/adjperm</code></td>
+<td><code>can_manage_users</code></td>
+<td><code>permission</code> 只能是 <code>no-submit</code>、<code>no-discussion</code>、<code>no-chat</code>、<code>no-view-record</code>、<code>no-open-record</code>；<code>value</code> 为 <code>0</code>/<code>1</code>/<code>true</code>/<code>false</code>。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/user/:id/adjadmin</code></td>
+<td>超级管理员</td>
+<td><code>permission</code> 为 <code>user</code>、<code>problem</code>、<code>contest</code>、<code>chat</code>、<code>article</code> 之一；<code>value</code> 为 <code>0</code>/<code>1</code>/<code>true</code>/<code>false</code>。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/user/:id/ban</code></td>
+<td>超级管理员</td>
+<td><code>permission=LOCK_USER_BANNED</code>；<code>value</code> 为 <code>0</code>/<code>1</code>/<code>true</code>/<code>false</code>。</td>
+<td><code>{&quot;status&quot;:&quot;Y&quot;}</code></td>
+</tr>
+</tbody></table>
+<p>查询不到用户返回 404；无效权限或值返回 400；未授权返回 403。</p>
+<h3 id="注册验证设置">注册验证设置</h3>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>权限</th>
+<th>输入/输出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/registration-verifier</code></td>
+<td>超级管理员</td>
+<td>返回当前外部验证账户编号：<code>{&quot;status&quot;:&quot;Y&quot;,&quot;uid&quot;:...}</code>。</td>
+</tr>
+<tr>
+<td><code>POST /api/registration-verifier</code></td>
+<td>超级管理员</td>
+<td>JSON <code>uid</code>：1–<code>2^23-1</code>；成功返回 <code>{&quot;status&quot;:&quot;Y&quot;,&quot;uid&quot;:...}</code>。</td>
+</tr>
+</tbody></table>
+<p>此接口用于站点管理员维护注册验证设置；请按站点实际启用的注册方式填写。</p>
+<h2 id="7-头像接口状态">7. 头像接口状态</h2>
+<table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>权限</th>
+<th>当前行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/avatar/:username</code></td>
+<td>公开</td>
+<td>返回 80×80 SVG 占位头像，图案基于用户名首字符。</td>
+</tr>
+<tr>
+<td><code>POST /api/upload-avatar</code></td>
+<td>—</td>
+<td>返回 410；头像文件上传已停用。</td>
+</tr>
+<tr>
+<td><code>GET /api/avatar-url/:username</code></td>
+<td>登录</td>
+<td>返回 501，读取头像 URL 的服务端实现尚未完成。</td>
+</tr>
+<tr>
+<td><code>POST /api/avatar-url</code></td>
+<td>登录</td>
+<td>只接受空字符串（清除）或不含凭据的 HTTP(S) URL（最多 512 字符），但保存操作目前返回 501。</td>
+</tr>
+</tbody></table>
+<h2 id="8-已废弃未实现或不应依赖的-api">8. 已废弃、未实现或不应依赖的 API</h2>
+<p>未注册路由统一返回 404 JSON：<code>{&quot;status&quot;:&quot;N&quot;,&quot;error&quot;:&quot;Route not found&quot;}</code>。具有显式占位处理器的接口则返回 501 或 410。</p>
+<table>
+<thead>
+<tr>
+<th>路径/功能</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/recordlist</code>、<code>GET /api/record</code></td>
+<td>无服务端路由；请使用网页提交记录页面，不要依赖旧 JSON 结构。</td>
+</tr>
+<tr>
+<td><code>GET /api/getdisclist</code>、<code>POST /api/newdisc</code>、<code>POST /api/postdisc</code></td>
+<td>无服务端路由；讨论功能未接通。</td>
+</tr>
+<tr>
+<td><code>/api/chat*</code>、<code>/api/message*</code></td>
+<td>未实现。</td>
+</tr>
+<tr>
+<td><code>/api/contests...</code></td>
+<td>管理界面可能调用，但服务端比赛路由未实现。</td>
+</tr>
+<tr>
+<td><code>/api/profile...</code>、<code>/api/statistics</code></td>
+<td>未实现为独立 API；个人主页路由本身也不完整。</td>
+</tr>
+<tr>
+<td><code>/api/logs</code>、<code>/api/banned-ips</code>、<code>/api/ban-ip</code>、<code>/api/clear-ip-logs</code></td>
+<td>管理面板接口未实现。</td>
+</tr>
+<tr>
+<td><code>DELETE /api/problem/:id</code></td>
+<td>路由存在但返回 501。</td>
+</tr>
+<tr>
+<td><code>/api/article/:id</code>、<code>/api/article/new</code>、<code>/api/article/edit/:id</code> 旧式管理包装路由</td>
+<td>返回 501；请使用 <code>/api/articles...</code> 系列。</td>
+</tr>
+<tr>
+<td><code>POST /api/user/:id/reset-password</code></td>
+<td>返回 501。</td>
+</tr>
+</tbody></table>
+<h2 id="9-接口范围">9. 接口范围</h2>
+<p>本文仅记录网站公开的 HTTP 接口及其输入、输出与权限要求。闭源服务的配置格式、通信方式、评测规则、数据结构和内部运维细节不属于本 API 参考范围。关于公开组件的启动方式，请见<a href="./Startup.md">启动与运维手册</a>。</p>
 </div>
         <div class="footer">
-            <p>© 2026 · 本文采用 <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank">CC BY-ND 4.0</a> 许可协议</p>
+            <p>© 2026 · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议</p>
         </div>
     </div>
-    
+    <div class="toc-sidebar" id="toc-sidebar">
+        <div class="toc-title">目录</div>
+        <div id="toc-container"></div>
+    </div>
 </div>
 <script>
 (function() {
@@ -1017,6 +927,134 @@ constexpr char
             }
         });
     });
+    
+    // 构建目录树
+    function buildTOC() {
+        const headings = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6');
+        if (headings.length === 0) return;
+        const root = { children: [] };
+        const stack = [{ level: 0, node: root }];
+        headings.forEach(heading => {
+            const level = parseInt(heading.tagName[1]);
+            const id = heading.id;
+            const text = heading.textContent;
+            if (!id) return;
+            const item = { level: level, id: id, text: text, children: [] };
+            while (stack.length > 0 && stack[stack.length-1].level >= level) stack.pop();
+            const parent = stack[stack.length-1].node;
+            parent.children.push(item);
+            stack.push({ level: level, node: item });
+        });
+        return root.children;
+    }
+
+    function escapeHtmlForTOC(str) {
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
+    }
+
+    function renderTOC(items) {
+        if (!items || items.length === 0) return '';
+        let html = '<ul class="toc-list">';
+        for (const item of items) {
+            const hasChildren = item.children && item.children.length > 0;
+            const toggleIcon = hasChildren ? '<span class="toc-toggle-icon">▼</span>' : '<span class="toc-toggle-icon" style="opacity:0;">•</span>';
+            html += '<li class="toc-item" data-level="' + item.level + '">';
+            html += '<div class="toc-line">';
+            if (hasChildren) {
+                html += '<span class="toc-toggle" data-id="' + item.id + '">' + toggleIcon + '</span>';
+            } else {
+                html += '<span class="toc-toggle" style="visibility:hidden;">' + toggleIcon + '</span>';
+            }
+            html += '<a class="toc-link" data-id="' + item.id + '">' + escapeHtmlForTOC(item.text) + '</a>';
+            html += '</div>';
+            if (hasChildren) {
+                html += '<div class="toc-children" id="toc-children-' + item.id + '">' + renderTOC(item.children) + '</div>';
+            }
+            html += '</li>';
+        }
+        html += '</ul>';
+        return html;
+    }
+
+    function initSidebar() {
+        const tocContainer = document.getElementById('toc-container');
+        if (!tocContainer) return;
+        const tocItems = buildTOC();
+        if (!tocItems || tocItems.length === 0) {
+            tocContainer.innerHTML = '<p style="color: var(--text-secondary); font-size:0.85rem;">无标题</p>';
+            return;
+        }
+        tocContainer.innerHTML = renderTOC(tocItems);
+
+        // 折叠/展开
+        document.querySelectorAll('.toc-toggle').forEach(toggle => {
+            const targetId = toggle.getAttribute('data-id');
+            if (!targetId) return;
+            const childrenDiv = document.getElementById('toc-children-' + targetId);
+            if (childrenDiv) {
+                childrenDiv.classList.add('collapsed');
+                const icon = toggle.querySelector('.toc-toggle-icon');
+                if (icon) icon.textContent = '▶';
+                toggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isCollapsed = childrenDiv.classList.contains('collapsed');
+                    if (isCollapsed) {
+                        childrenDiv.classList.remove('collapsed');
+                        if (icon) icon.textContent = '▼';
+                    } else {
+                        childrenDiv.classList.add('collapsed');
+                        if (icon) icon.textContent = '▶';
+                    }
+                });
+            }
+        });
+
+        // 点击跳转
+        document.querySelectorAll('.toc-link').forEach(link => {
+            const targetId = link.getAttribute('data-id');
+            if (!targetId) return;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // 滚动高亮
+        function updateActiveOnScroll() {
+            const headings = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6');
+            let activeId = null;
+            let minDist = Infinity;
+            const viewportTop = window.scrollY;
+            for (const heading of headings) {
+                const rect = heading.getBoundingClientRect();
+                const offset = rect.top + window.scrollY;
+                const dist = Math.abs(offset - viewportTop - 100);
+                if (dist < minDist) {
+                    minDist = dist;
+                    activeId = heading.id;
+                }
+            }
+            if (activeId) {
+                document.querySelectorAll('.toc-link').forEach(link => {
+                    if (link.getAttribute('data-id') === activeId) link.classList.add('active');
+                    else link.classList.remove('active');
+                });
+            }
+        }
+        window.addEventListener('scroll', updateActiveOnScroll);
+        updateActiveOnScroll();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSidebar);
+    } else {
+        initSidebar();
+    }
     
     
 })();

@@ -27,6 +27,11 @@
             --line-numbers-color: #8c959f;
             
             
+            --toc-bg: #ffffff;
+            --toc-hover: #f6f8fa;
+            --toc-active: #0969da;
+            --toc-active-bg: #ddf4ff;
+            
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -46,6 +51,11 @@
                 --line-numbers-color: #8b949e;
                 
                 
+                --toc-bg: #161b22;
+                --toc-hover: #21262d;
+                --toc-active: #2f81f7;
+                --toc-active-bg: #1f2d3a;
+                
             }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -56,6 +66,111 @@
         }
         
         
+        /* 布局：主内容区 + 右侧目录 */
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        /* 目录侧边栏 */
+        .toc-sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 2rem;
+            max-height: calc(100vh - 4rem);
+            overflow-y: auto;
+            background-color: var(--toc-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+        }
+        .toc-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+        .toc-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .toc-list ul {
+            list-style: none;
+            margin: 0;
+            padding-left: 1rem;
+        }
+        .toc-item {
+            margin: 0.25rem 0;
+        }
+        .toc-link {
+            display: inline-block;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.1s ease;
+        }
+        .toc-link:hover {
+            background-color: var(--toc-hover);
+            color: var(--text-primary);
+        }
+        .toc-link.active {
+            color: var(--toc-active);
+            background-color: var(--toc-active-bg);
+            font-weight: 500;
+        }
+        .toc-toggle {
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+            margin-right: 0.25rem;
+            color: var(--text-secondary);
+        }
+        .toc-toggle:hover {
+            color: var(--text-primary);
+        }
+        .toc-toggle-icon {
+            display: inline-block;
+            width: 1rem;
+            text-align: center;
+        }
+        .toc-children {
+            margin-left: 1rem;
+            overflow: hidden;
+            transition: max-height 0.2s ease;
+        }
+        .toc-children.collapsed {
+            display: none;
+        }
+        /* 响应式：小屏隐藏侧边栏 */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .page-wrapper { flex-direction: column; }
+            .toc-sidebar {
+                position: static;
+                width: 100%;
+                max-height: 300px;
+                order: -1;
+                margin-bottom: 1rem;
+            }
+        }
+    
         .markdown-body {
             max-width: 1200px;
             margin: 0 auto;
@@ -155,7 +270,7 @@
     });"></script>
 </head>
 <body>
-<div class="">
+<div class="page-wrapper">
     <div class="main-content">
         
         <div class="markdown-body"><h2 id="symbol-convention">Symbol convention</h2>
@@ -245,7 +360,7 @@ int main() {
 </code></pre>
 </div>
 </div>
-<p><strong>Status</strong>:<br>Open</p>
+<p><strong>Status</strong>:<br>Fixed</p>
 <h3 id="plv1">PLV1</h3>
 <p><strong>Type</strong>:<br>CWE-770 (Allocation of Resources Without Limits or Throttling)  </p>
 <div class="code-wrapper">
@@ -426,7 +541,7 @@ int main() { Sleep(100000); return 0; }
 <li>AppContainer default permissions on these directories are overly permissive, violating least‑privilege.  </li>
 <li>No restrictions on file types or link creation, allowing both resource exhaustion and link‑based attacks.</li>
 </ol>
-<p><strong>Status</strong>:<br>Implemented, pending test</p>
+<p><strong>Status</strong>:<br>Fixed</p>
 <h3 id="plv4pav3">PLV4/PAV3</h3>
 <p><strong>Type</strong>:<br>CWE-770 (Allocation of Resources Without Limits or Throttling)<br>CWE-400 (Uncontrolled Resource Consumption)  </p>
 <div class="code-wrapper">
@@ -549,7 +664,7 @@ int main() {
 	<span class="hljs-keyword">if</span> (!view) {
 		<span class="hljs-built_in">CloseHandle</span>(hMapping); <span class="hljs-built_in">CloseHandle</span>(hFile); <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
 	}
-	<span class="hljs-type">char</span>* p = <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">char</span>*&gt;(view);
+	<span class="hljs-type">char</span>* p = <span class="hljs-built_in">static_cast</span>&lt;<span class="hljs-type">char</span>*&gt;(view);
 	<span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> i = <span class="hljs-number">0</span>; i &lt; SIZE; i += <span class="hljs-number">4096</span>) p[i] = <span class="hljs-number">0xAA</span>;
 	std::this_thread::<span class="hljs-built_in">sleep_for</span>(std::chrono::<span class="hljs-built_in">seconds</span>(<span class="hljs-number">4</span>));
 	<span class="hljs-built_in">UnmapViewOfFile</span>(view);
@@ -561,13 +676,16 @@ int main() {
 </code></pre>
 </div>
 </div>
-<p><strong>Status</strong>:<br>Alleviated, but not fully resolved</p>
+<p><strong>Status</strong>:<br>Fixed</p>
 </div>
         <div class="footer">
-            <p>© 2026 · 本文采用 <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank">CC BY-ND 4.0</a> 许可协议</p>
+            <p>© 2026 · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议</p>
         </div>
     </div>
-    
+    <div class="toc-sidebar" id="toc-sidebar">
+        <div class="toc-title">目录</div>
+        <div id="toc-container"></div>
+    </div>
 </div>
 <script>
 (function() {
@@ -584,6 +702,134 @@ int main() {
             }
         });
     });
+    
+    // 构建目录树
+    function buildTOC() {
+        const headings = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6');
+        if (headings.length === 0) return;
+        const root = { children: [] };
+        const stack = [{ level: 0, node: root }];
+        headings.forEach(heading => {
+            const level = parseInt(heading.tagName[1]);
+            const id = heading.id;
+            const text = heading.textContent;
+            if (!id) return;
+            const item = { level: level, id: id, text: text, children: [] };
+            while (stack.length > 0 && stack[stack.length-1].level >= level) stack.pop();
+            const parent = stack[stack.length-1].node;
+            parent.children.push(item);
+            stack.push({ level: level, node: item });
+        });
+        return root.children;
+    }
+
+    function escapeHtmlForTOC(str) {
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
+    }
+
+    function renderTOC(items) {
+        if (!items || items.length === 0) return '';
+        let html = '<ul class="toc-list">';
+        for (const item of items) {
+            const hasChildren = item.children && item.children.length > 0;
+            const toggleIcon = hasChildren ? '<span class="toc-toggle-icon">▼</span>' : '<span class="toc-toggle-icon" style="opacity:0;">•</span>';
+            html += '<li class="toc-item" data-level="' + item.level + '">';
+            html += '<div class="toc-line">';
+            if (hasChildren) {
+                html += '<span class="toc-toggle" data-id="' + item.id + '">' + toggleIcon + '</span>';
+            } else {
+                html += '<span class="toc-toggle" style="visibility:hidden;">' + toggleIcon + '</span>';
+            }
+            html += '<a class="toc-link" data-id="' + item.id + '">' + escapeHtmlForTOC(item.text) + '</a>';
+            html += '</div>';
+            if (hasChildren) {
+                html += '<div class="toc-children" id="toc-children-' + item.id + '">' + renderTOC(item.children) + '</div>';
+            }
+            html += '</li>';
+        }
+        html += '</ul>';
+        return html;
+    }
+
+    function initSidebar() {
+        const tocContainer = document.getElementById('toc-container');
+        if (!tocContainer) return;
+        const tocItems = buildTOC();
+        if (!tocItems || tocItems.length === 0) {
+            tocContainer.innerHTML = '<p style="color: var(--text-secondary); font-size:0.85rem;">无标题</p>';
+            return;
+        }
+        tocContainer.innerHTML = renderTOC(tocItems);
+
+        // 折叠/展开
+        document.querySelectorAll('.toc-toggle').forEach(toggle => {
+            const targetId = toggle.getAttribute('data-id');
+            if (!targetId) return;
+            const childrenDiv = document.getElementById('toc-children-' + targetId);
+            if (childrenDiv) {
+                childrenDiv.classList.add('collapsed');
+                const icon = toggle.querySelector('.toc-toggle-icon');
+                if (icon) icon.textContent = '▶';
+                toggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isCollapsed = childrenDiv.classList.contains('collapsed');
+                    if (isCollapsed) {
+                        childrenDiv.classList.remove('collapsed');
+                        if (icon) icon.textContent = '▼';
+                    } else {
+                        childrenDiv.classList.add('collapsed');
+                        if (icon) icon.textContent = '▶';
+                    }
+                });
+            }
+        });
+
+        // 点击跳转
+        document.querySelectorAll('.toc-link').forEach(link => {
+            const targetId = link.getAttribute('data-id');
+            if (!targetId) return;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // 滚动高亮
+        function updateActiveOnScroll() {
+            const headings = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6');
+            let activeId = null;
+            let minDist = Infinity;
+            const viewportTop = window.scrollY;
+            for (const heading of headings) {
+                const rect = heading.getBoundingClientRect();
+                const offset = rect.top + window.scrollY;
+                const dist = Math.abs(offset - viewportTop - 100);
+                if (dist < minDist) {
+                    minDist = dist;
+                    activeId = heading.id;
+                }
+            }
+            if (activeId) {
+                document.querySelectorAll('.toc-link').forEach(link => {
+                    if (link.getAttribute('data-id') === activeId) link.classList.add('active');
+                    else link.classList.remove('active');
+                });
+            }
+        }
+        window.addEventListener('scroll', updateActiveOnScroll);
+        updateActiveOnScroll();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSidebar);
+    } else {
+        initSidebar();
+    }
     
     
 })();

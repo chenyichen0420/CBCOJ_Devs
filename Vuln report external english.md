@@ -61,7 +61,7 @@ int main() {
 ```
 
 **Status**:  
-Open
+Fixed
 
 ### PLV1
 
@@ -186,7 +186,7 @@ AppContainer sandbox grants Read/Write/Execute (RWE) access to `%TEMP%` and `C:\
 2. No restrictions on file types or link creation, allowing both resource exhaustion and link‑based attacks.
 
 **Status**:  
-Implemented, pending test
+Fixed
 
 ### PLV4/PAV3
 
@@ -265,4 +265,4 @@ int main() {
 ```
 
 **Status**:  
-Alleviated, but not fully resolved
+Fixed

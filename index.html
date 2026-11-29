@@ -27,6 +27,11 @@
             --line-numbers-color: #8c959f;
             
             
+            --toc-bg: #ffffff;
+            --toc-hover: #f6f8fa;
+            --toc-active: #0969da;
+            --toc-active-bg: #ddf4ff;
+            
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -46,6 +51,11 @@
                 --line-numbers-color: #8b949e;
                 
                 
+                --toc-bg: #161b22;
+                --toc-hover: #21262d;
+                --toc-active: #2f81f7;
+                --toc-active-bg: #1f2d3a;
+                
             }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -56,6 +66,111 @@
         }
         
         
+        /* 布局：主内容区 + 右侧目录 */
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        /* 目录侧边栏 */
+        .toc-sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 2rem;
+            max-height: calc(100vh - 4rem);
+            overflow-y: auto;
+            background-color: var(--toc-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+        }
+        .toc-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+        .toc-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .toc-list ul {
+            list-style: none;
+            margin: 0;
+            padding-left: 1rem;
+        }
+        .toc-item {
+            margin: 0.25rem 0;
+        }
+        .toc-link {
+            display: inline-block;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.1s ease;
+        }
+        .toc-link:hover {
+            background-color: var(--toc-hover);
+            color: var(--text-primary);
+        }
+        .toc-link.active {
+            color: var(--toc-active);
+            background-color: var(--toc-active-bg);
+            font-weight: 500;
+        }
+        .toc-toggle {
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+            margin-right: 0.25rem;
+            color: var(--text-secondary);
+        }
+        .toc-toggle:hover {
+            color: var(--text-primary);
+        }
+        .toc-toggle-icon {
+            display: inline-block;
+            width: 1rem;
+            text-align: center;
+        }
+        .toc-children {
+            margin-left: 1rem;
+            overflow: hidden;
+            transition: max-height 0.2s ease;
+        }
+        .toc-children.collapsed {
+            display: none;
+        }
+        /* 响应式：小屏隐藏侧边栏 */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .page-wrapper { flex-direction: column; }
+            .toc-sidebar {
+                position: static;
+                width: 100%;
+                max-height: 300px;
+                order: -1;
+                margin-bottom: 1rem;
+            }
+        }
+    
         .markdown-body {
             max-width: 1200px;
             margin: 0 auto;
@@ -155,28 +270,37 @@
     });"></script>
 </head>
 <body>
-<div class="">
+<div class="page-wrapper">
     <div class="main-content">
         
-        <div class="markdown-body"><h2 id="designment-and-architecture">Designment and Architecture</h2>
-<h3 id="judger-access-control-model">Judger Access Control Model</h3>
-<p><a href="./Linux%20Judger%20Access%20Control%20Model%20Intro%20English.html">Linux ACM Intro English</a></p>
-<p>Windows to be tested and updated.</p>
-<h3 id="index-and-search">Index and Search</h3>
-<p>Index for submissions to be tested and updated.</p>
-<p>Index for problem set to be tested and updated.</p>
-<h2 id="api-docs">API docs</h2>
-<p>Note: APIs only available to the accounts who have requeired permissions. For example, only problem manager or super admin can request for problem markdown text API.</p>
-<p><a href="./API%20docs.html">API doc English</a>$^{\texttt{temporally outdated}}$</p>
-<h2 id="found-vulnerabilities">Found Vulnerabilities</h2>
-<p><a href="./Vuln%20report%20external%20english.html">Vuln report English</a>$^{\texttt{always latest}}$</p>
-<p><a href="./Vuln%20report%20external%20chinese.html">Vuln report Chinese</a>$^{\texttt{later than english}}$</p>
+        <div class="markdown-body"><h1 id="cbcoj-开发者中心">CBCOJ 开发者中心</h1>
+<blockquote>
+<p>**文档声明：**由于作者精力不足，目前文档由 AI 根据源代码生成，内容可能存在遗漏或与实际发行包不一致；请以当前发行版本为准。</p>
+</blockquote>
+<h2 id="部署文档">部署文档</h2>
+<p>首次部署、版本匹配、启动顺序、维护工具和常见故障处理，请先阅读：</p>
+<p><a href="./Startup.html">部署文档</a></p>
+<h2 id="设计与架构细节">设计与架构细节</h2>
+<p>CBCOJ 由公开的 Web 前端及随发行版提供的配套服务组成。部署者可在不涉及闭源组件实现的前提下，根据网络边界、服务可用性和运维职责规划站点拓扑。</p>
+<p>下面是一些关于<strong>闭源组件</strong>的架构细节文档，可以辅助确认安全边界。</p>
+<h3 id="评测机权限控制模型">评测机权限控制模型</h3>
+<p><a href="./Linux%20Judger%20Access%20Control%20Model%20Intro%20English.html">Linux系统评测机权限控制模型(en)</a></p>
+<h2 id="api-文档">API 文档</h2>
+<p>当前 API 文档只描述网站公开的 HTTP 接口，不包含闭源组件的内部接口：</p>
+<p><a href="./API%20docs.html">HTTP API 文档</a></p>
+<h2 id="此前发现的漏洞">此前发现的漏洞</h2>
+<p>这个板块一方面是证明我确实有在尝试寻找并修复漏洞，另一方面也是一种警示：本项目在开源监督和投入上都远不如其余成熟的 OJ，因此我的确无法作出 100% 的安全保障。使用前一定做好缓解措施。</p>
+<p><a href="./Vuln%20report%20external%20english.html">漏洞简报(en)</a></p>
+<p>鉴于作为个人开发者，精力和资金有限，因此自行部署时建议添加额外的隔离措施，例如沙箱、虚拟机等并与敏感资料隔离开来。</p>
 </div>
         <div class="footer">
-            <p>© 2026 · 本文采用 <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank">CC BY-ND 4.0</a> 许可协议</p>
+            <p>© 2026 · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议</p>
         </div>
     </div>
-    
+    <div class="toc-sidebar" id="toc-sidebar">
+        <div class="toc-title">目录</div>
+        <div id="toc-container"></div>
+    </div>
 </div>
 <script>
 (function() {
@@ -193,6 +317,134 @@
             }
         });
     });
+    
+    // 构建目录树
+    function buildTOC() {
+        const headings = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6');
+        if (headings.length === 0) return;
+        const root = { children: [] };
+        const stack = [{ level: 0, node: root }];
+        headings.forEach(heading => {
+            const level = parseInt(heading.tagName[1]);
+            const id = heading.id;
+            const text = heading.textContent;
+            if (!id) return;
+            const item = { level: level, id: id, text: text, children: [] };
+            while (stack.length > 0 && stack[stack.length-1].level >= level) stack.pop();
+            const parent = stack[stack.length-1].node;
+            parent.children.push(item);
+            stack.push({ level: level, node: item });
+        });
+        return root.children;
+    }
+
+    function escapeHtmlForTOC(str) {
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
+    }
+
+    function renderTOC(items) {
+        if (!items || items.length === 0) return '';
+        let html = '<ul class="toc-list">';
+        for (const item of items) {
+            const hasChildren = item.children && item.children.length > 0;
+            const toggleIcon = hasChildren ? '<span class="toc-toggle-icon">▼</span>' : '<span class="toc-toggle-icon" style="opacity:0;">•</span>';
+            html += '<li class="toc-item" data-level="' + item.level + '">';
+            html += '<div class="toc-line">';
+            if (hasChildren) {
+                html += '<span class="toc-toggle" data-id="' + item.id + '">' + toggleIcon + '</span>';
+            } else {
+                html += '<span class="toc-toggle" style="visibility:hidden;">' + toggleIcon + '</span>';
+            }
+            html += '<a class="toc-link" data-id="' + item.id + '">' + escapeHtmlForTOC(item.text) + '</a>';
+            html += '</div>';
+            if (hasChildren) {
+                html += '<div class="toc-children" id="toc-children-' + item.id + '">' + renderTOC(item.children) + '</div>';
+            }
+            html += '</li>';
+        }
+        html += '</ul>';
+        return html;
+    }
+
+    function initSidebar() {
+        const tocContainer = document.getElementById('toc-container');
+        if (!tocContainer) return;
+        const tocItems = buildTOC();
+        if (!tocItems || tocItems.length === 0) {
+            tocContainer.innerHTML = '<p style="color: var(--text-secondary); font-size:0.85rem;">无标题</p>';
+            return;
+        }
+        tocContainer.innerHTML = renderTOC(tocItems);
+
+        // 折叠/展开
+        document.querySelectorAll('.toc-toggle').forEach(toggle => {
+            const targetId = toggle.getAttribute('data-id');
+            if (!targetId) return;
+            const childrenDiv = document.getElementById('toc-children-' + targetId);
+            if (childrenDiv) {
+                childrenDiv.classList.add('collapsed');
+                const icon = toggle.querySelector('.toc-toggle-icon');
+                if (icon) icon.textContent = '▶';
+                toggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isCollapsed = childrenDiv.classList.contains('collapsed');
+                    if (isCollapsed) {
+                        childrenDiv.classList.remove('collapsed');
+                        if (icon) icon.textContent = '▼';
+                    } else {
+                        childrenDiv.classList.add('collapsed');
+                        if (icon) icon.textContent = '▶';
+                    }
+                });
+            }
+        });
+
+        // 点击跳转
+        document.querySelectorAll('.toc-link').forEach(link => {
+            const targetId = link.getAttribute('data-id');
+            if (!targetId) return;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // 滚动高亮
+        function updateActiveOnScroll() {
+            const headings = document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6');
+            let activeId = null;
+            let minDist = Infinity;
+            const viewportTop = window.scrollY;
+            for (const heading of headings) {
+                const rect = heading.getBoundingClientRect();
+                const offset = rect.top + window.scrollY;
+                const dist = Math.abs(offset - viewportTop - 100);
+                if (dist < minDist) {
+                    minDist = dist;
+                    activeId = heading.id;
+                }
+            }
+            if (activeId) {
+                document.querySelectorAll('.toc-link').forEach(link => {
+                    if (link.getAttribute('data-id') === activeId) link.classList.add('active');
+                    else link.classList.remove('active');
+                });
+            }
+        }
+        window.addEventListener('scroll', updateActiveOnScroll);
+        updateActiveOnScroll();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSidebar);
+    } else {
+        initSidebar();
+    }
     
     
 })();

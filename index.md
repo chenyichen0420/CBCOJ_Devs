@@ -1,25 +1,33 @@
-## Designment and Architecture
+# CBCOJ 开发者中心
 
-### Judger Access Control Model
+> **文档声明：**由于作者精力不足，目前文档由 AI 根据源代码生成，内容可能存在遗漏或与实际发行包不一致；请以当前发行版本为准。
 
-[Linux ACM Intro English](./Linux%20Judger%20Access%20Control%20Model%20Intro%20English.html)
+## 部署文档
 
-Windows to be tested and updated.
+首次部署、版本匹配、启动顺序、维护工具和常见故障处理，请先阅读：
 
-### Index and Search
+[部署文档](./Startup.html)
 
-Index for submissions to be tested and updated.
+## 设计与架构细节
 
-Index for problem set to be tested and updated.
+CBCOJ 由公开的 Web 前端及随发行版提供的配套服务组成。部署者可在不涉及闭源组件实现的前提下，根据网络边界、服务可用性和运维职责规划站点拓扑。
 
-## API docs
+下面是一些关于**闭源组件**的架构细节文档，可以辅助确认安全边界。
 
-Note: APIs only available to the accounts who have requeired permissions. For example, only problem manager or super admin can request for problem markdown text API.
+### 评测机权限控制模型
 
-[API doc English](./API%20docs.html)$^{\texttt{temporally outdated}}$
+[Linux系统评测机权限控制模型(en)](./Linux%20Judger%20Access%20Control%20Model%20Intro%20English.html)
 
-## Found Vulnerabilities
+## API 文档
 
-[Vuln report English](./Vuln%20report%20external%20english.html)$^{\texttt{always latest}}$
+当前 API 文档只描述网站公开的 HTTP 接口，不包含闭源组件的内部接口：
 
-[Vuln report Chinese](./Vuln%20report%20external%20chinese.html)$^{\texttt{later than english}}$
+[HTTP API 文档](./API%20docs.html)
+
+## 此前发现的漏洞
+
+这个板块一方面是证明我确实有在尝试寻找并修复漏洞，另一方面也是一种警示：本项目在开源监督和投入上都远不如其余成熟的 OJ，因此我的确无法作出 100% 的安全保障。使用前一定做好缓解措施。
+
+[漏洞简报(en)](./Vuln%20report%20external%20english.html)
+
+鉴于作为个人开发者，精力和资金有限，因此自行部署时建议添加额外的隔离措施，例如沙箱、虚拟机等并与敏感资料隔离开来。
