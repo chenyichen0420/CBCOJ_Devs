@@ -10,11 +10,11 @@
 
 | 资源 | 用途 | 下载渠道 |
 |---|---|---|
-| CBCOJ 前端/网页端完整源代码 | 网站页面与公开 Web 服务 | **待补充：前端源代码下载链接** |
-| Middleware 二进制文件 | CBCOJ 的闭源服务组件 | **待补充：middle 二进制下载链接** |
-| Main/Judger 二进制文件 | CBCOJ 的闭源评测组件 | **待补充：main（judger）二进制下载链接** |
-| 注册验证服务完整源代码 | 可选的注册验证功能 | **待补充：注册服务源代码下载链接** |
-| 示例 `cbcdb` | 用于首次部署和功能演示的数据包 | **待补充：示例 cbcdb 下载链接** |
+| CBCOJ 前端/网页端完整源代码 | 网站页面与公开 Web 服务 | [包内自行解压](https://github.com/chenyichen0420/CBCOJ_Releases/releases/download/1.0.0.1_alpha/CBCOJ1.0.0.1_alpha_Release_Basic.zip) |
+| Middleware 二进制文件 | CBCOJ 的闭源服务组件 | [包内自行解压](https://github.com/chenyichen0420/CBCOJ_Releases/releases/download/1.0.0.1_alpha/CBCOJ1.0.0.1_alpha_Release_Basic.zip) |
+| Main/Judger 二进制文件 | CBCOJ 的闭源评测组件 | [包内自行解压](https://github.com/chenyichen0420/CBCOJ_Releases/releases/download/1.0.0.1_alpha/CBCOJ1.0.0.1_alpha_Release_Basic.zip) |
+| 注册验证服务完整源代码 | 可选的注册验证功能 | [包内自行解压](https://github.com/chenyichen0420/CBCOJ_Releases/releases/download/1.0.0.1_alpha/CBCOJ1.0.0.1_alpha_Release_Basic.zip) |
+| 示例 `cbcdb` | 用于首次部署和功能演示的数据包 | [包内自行解压](https://github.com/chenyichen0420/CBCOJ_Releases/releases/download/1.0.0.1_alpha/CBCOJ1.0.0.1_alpha_Release_Basic.zip) |
 
 下载和升级时应选用同一发行版配套的文件，不要混用不同版本的二进制程序和数据包。
 
@@ -123,6 +123,8 @@ node app.js
 | [`dbhelper_sumup.cpp`](../cbcback/dbhelper_sumup.cpp) | 检查或重建统计计数。 | 编译：`g++ -std=c++20 -O2 -o dbhelper_sumup dbhelper_sumup.cpp`；检查：`./dbhelper_sumup`；维护模式：`./dbhelper_sumup --build`。 |
 
 修复工具只适用于其明确支持的情况，不能保证恢复任意损坏的数据。运行失败或输出与预期不符时，停止操作并保留备份，不要反复尝试不同的写入选项。
+
+这部分扩展程序在[这里](https://github.com/chenyichen0420/CBCOJ_Releases/releases/download/1.0.0.1_alpha/CBCOJ1.0.0.1_alpha_Release_Extension.zip)下载。
 
 ## 8. 备份、升级与回滚
 
